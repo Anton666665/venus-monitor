@@ -27,4 +27,15 @@ object SocLog {
         list.add(ts to soc)
         p.socLog = list.filter { it.first >= ts - KEEP_MS }.joinToString(";") { "${it.first},${it.second}" }
     }
+
+    /** Adds a sample at any time (e.g. a level typed in by hand), keeping the list sorted. */
+    fun insert(p: Prefs, ts: Long, soc: Int) {
+        if (soc < 0) return
+        val list = all(p).toMutableList()
+        list.removeAll { Math.abs(it.first - ts) < 60_000 }
+        list.add(ts to soc)
+        list.sortBy { it.first }
+        val cutoff = System.currentTimeMillis() - KEEP_MS
+        p.socLog = list.filter { it.first >= cutoff }.joinToString(";") { "${it.first},${it.second}" }
+    }
 }
